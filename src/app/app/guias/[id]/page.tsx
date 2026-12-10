@@ -18,7 +18,7 @@ export default async function EditGuidePage({ params }: { params: Promise<{ id: 
       canEdit={isActive(company)}
       online={onlineEnabled(company)}
       publicBase={`${appUrl()}/g/${tree.guide.slug}`}
-      aiEnabled={!!process.env.ANTHROPIC_API_KEY}
+      aiEnabled={!!process.env.GOOGLE_TRANSLATE_API_KEY}
     />
   );
 }

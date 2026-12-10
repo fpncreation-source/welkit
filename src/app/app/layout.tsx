@@ -14,6 +14,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Link href="/app" className="rounded-full px-3 py-1.5 hover:bg-white">Guias</Link>
             <Link href="/app/marca" className="rounded-full px-3 py-1.5 hover:bg-white">Marca e contato</Link>
             <Link href="/app/planos" className="rounded-full px-3 py-1.5 hover:bg-white">Plano</Link>
+            <Suspense>
+              <AdminLink />
+            </Suspense>
           </nav>
           <form action="/auth/sair" method="post" className="ml-auto">
             <button className="text-sm text-ink/60 hover:text-ink">Sair</button>
@@ -26,6 +29,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="mx-auto max-w-6xl px-5 py-8">{children}</main>
     </div>
   );
+}
+
+async function AdminLink() {
+  const { supabase } = await requireCompany();
+  const { data } = await supabase.rpc("is_app_admin");
+  if (!data) return null;
+  return <Link href="/app/admin" className="rounded-full px-3 py-1.5 text-coral hover:bg-white">Admin</Link>;
 }
 
 async function PlanBanner() {

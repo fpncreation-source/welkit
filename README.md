@@ -8,17 +8,17 @@ em **5 idiomas (PT, EN, ES, FR, IT)**, com a própria marca, e entregarem em **P
 | Área | Recursos |
 |---|---|
 | Cadastro | Conta + empresa criadas juntas; **teste grátis de 24h** (até 3 guias); depois o editor e o link ficam pausados até assinar |
-| Planos | Por quantidade de guias (Solo 1 · Anfitrião 5 · Pro 15 · Rede 50) × modalidade **PDF** ou **Online + PDF**; assinatura mensal pelo **Mercado Pago** (preapproval) + webhook; troca de plano cancela a assinatura anterior |
+| Planos | Por quantidade de guias (Solo 1 · Anfitrião 5 · Pro 15 · Rede 50) × modalidade **PDF** ou **Online + PDF**; nesta fase **sem pagamento online**: a empresa pede o plano pelo WhatsApp e o administrador ativa em `/app/admin` |
 | Marca | Logotipo, paleta de cores (com paletas prontas) e contato padrão da empresa |
 | Guia (unidade) | Foto de capa opcional, logo opcional na capa, cores próprias opcionais, **contato próprio por unidade**, endereço → mapa + rota Google Maps/Waze + roteiro escrito |
 | Seções | 19 tipos (Wi-Fi com copiar senha, check-in/out com horário, regras, equipamentos **com foto**, onde comer, o que fazer, telefones úteis, pets, piscina…), reordenar, ocultar, seção livre |
-| Idiomas | Tradução automática com Claude a partir do idioma padrão; edições manuais ficam marcadas e não são sobrescritas |
+| Idiomas | Tradução automática com o **Google Cloud Translation** a partir do idioma padrão; edições manuais ficam marcadas e não são sobrescritas |
 | Entrega | PDF por idioma (capa, QR da rota, QR da versão online) · link público `/g/slug` que abre no idioma do celular · QR Code PNG |
 | Escala | Duplicar guia (para redes com várias casas parecidas) |
 | Segurança | RLS no Postgres: cada empresa só vê os próprios dados; limite de guias e fim do teste validados **no banco**; campos de cobrança protegidos |
 
 ## Stack
-Next.js 16 (App Router) · Supabase (Auth, Postgres, Storage) · Mercado Pago · @react-pdf/renderer · Anthropic API · Tailwind 4
+Next.js 16 (App Router) · Supabase (Auth, Postgres, Storage) · Google Translate · @react-pdf/renderer · Tailwind 4
 
 ## Infraestrutura (fase 1: compartilhada)
 
@@ -26,7 +26,7 @@ Roda no **mesmo projeto Supabase do Visit-amontada / Hotelapp** (`yxmjeqsokdyvss
 - tudo no banco tem prefixo `welkit_` (tabelas, funções) e o bucket é `welkit-media`;
 - **não há gatilho em `auth.users`**: a empresa é criada no primeiro acesso ao painel (`welkit_my_company`);
 - o app não usa a chave service_role: o guia público e o webhook passam por funções `security definer`
-  (`welkit_public_guide`, `welkit_mp_sync` — esta exige o `WELKIT_SECRET`, cujo hash fica em `welkit_server_secret`).
+  (`welkit_public_guide`, `welkit_admin_*`).
 
 Para migrar para infraestrutura própria: rode `supabase/migrations/0001_init.sql` no novo projeto, copie as tabelas `welkit_*`
 e os arquivos do bucket, troque as variáveis na Vercel.
@@ -39,7 +39,8 @@ window.open(`https://SEU-WELKIT/auth/sso#access_token=${session.access_token}&re
 ```
 
 ### Variáveis (Vercel)
-Veja `.env.example`. Mercado Pago: webhook em `https://SEU-WELKIT/api/mp/webhook`, evento **Planos e assinaturas**.
+Veja `.env.example`. Administradores = e-mails da tabela `app_admins` (a mesma do Visit-amontada).
+O banco já tem a função `welkit_mp_sync` e as colunas `mp_*` para ligar o Mercado Pago no futuro.
 Supabase → Authentication → URL Configuration: adicione `https://SEU-WELKIT/auth/callback` em *Redirect URLs*.
 
 Preços e limites ficam na tabela `welkit_plans` (a página inicial usa `src/lib/plans.ts`).
@@ -53,7 +54,7 @@ src/app/app/                        painel: guias, editor, marca, plano, server 
 src/app/g/[slug]/[lang]/            guia público do hóspede
 src/app/preview/[id]/[lang]/        pré-visualização (logado)
 src/app/api/guides/[id]/pdf|qr      exportação PDF e QR Code
-src/app/api/mp/webhook              sincroniza assinatura (Mercado Pago)
+src/app/app/admin                   painel do administrador (ativar planos, estender teste)
 src/app/auth/sso                    entrada já logada vinda do Hotelapp
 src/components/guide/GuideView.tsx  layout do guia (mobile first)
 src/lib/pdf/GuidePdf.tsx            layout do PDF

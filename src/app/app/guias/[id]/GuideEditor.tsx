@@ -721,9 +721,9 @@ function PublishPanel({
   return (
     <div className="space-y-6">
       <div className="card p-5">
-        <h3 className="flex items-center gap-2 font-semibold"><Languages className="size-4" /> Tradução automática</h3>
+        <h3 className="flex items-center gap-2 font-semibold"><Languages className="size-4" /> Tradução automática (Google)</h3>
         <p className="mt-1 text-sm text-ink/60">
-          Traduz o conteúdo do idioma padrão para os outros 4 idiomas. Nomes de lugares, endereços, senhas e telefones são mantidos.
+          Traduz o conteúdo do idioma padrão para os outros 4 idiomas. Senhas, horários, telefones e endereços ficam em campos à parte e não são traduzidos. Revise nomes próprios depois.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <div>
@@ -735,9 +735,9 @@ function PublishPanel({
           <Toggle label="Sobrescrever textos revisados manualmente" checked={overwrite} onChange={setOverwrite} />
         </div>
         <button className="btn-primary mt-4" onClick={translate} disabled={!aiEnabled || !canEdit || isPending}>
-          {isPending ? <><Loader2 className="size-4 animate-spin" /> Traduzindo… (pode levar um minuto)</> : <><Languages className="size-4" /> Traduzir para os outros idiomas</>}
+          {isPending ? <><Loader2 className="size-4 animate-spin" /> Traduzindo…</> : <><Languages className="size-4" /> Traduzir para os outros idiomas</>}
         </button>
-        {!aiEnabled && <p className="mt-2 text-xs text-coral">Configure ANTHROPIC_API_KEY no servidor para ativar a tradução.</p>}
+        {!aiEnabled && <p className="mt-2 text-xs text-coral">Configure GOOGLE_TRANSLATE_API_KEY no servidor para ativar a tradução.</p>}
         {msg && <p className="mt-3 text-sm text-ink/70">{msg}</p>}
       </div>
 

@@ -2,13 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireCompany, loadGuideTree, getPlans } from "@/lib/data";
+import { requireCompany, loadGuideTree } from "@/lib/data";
 import { DEFAULT_SECTION_KINDS, SECTION_BY_KIND, defaultSectionContent } from "@/lib/sections";
-import { randomSuffix, slugify, appUrl } from "@/lib/format";
+import { randomSuffix, slugify } from "@/lib/format";
 import { LOCALES, isLocale, type Locale } from "@/lib/i18n";
 import { translateBatch } from "@/lib/translate";
-import { cancelarAssinatura, criarAssinatura, refAssinatura } from "@/lib/mercadopago";
-import { syncPreapproval } from "@/lib/billing";
 
 const DEFAULT_SUBTITLE = {
   pt: { subtitle: "Tudo o que você precisa para uma ótima estadia." },
@@ -161,44 +159,31 @@ export async function translateGuide(guideId: string, opts: { overwriteManual?: 
   return { ok: true as const, translated: targets };
 }
 
-export async function startCheckout(formData: FormData) {
-  const { company, user, supabase } = await requireCompany();
-  const [planKey, mod] = String(formData.get("choice") || "").split(":");
-  const modality = mod === "online" ? "online" : "pdf";
-  const payerEmail = String(formData.get("payer_email") || user.email || "").trim();
-  const plans = await getPlans(supabase);
-  const plan = plans.find((p) => p.key === planKey);
-  if (!plan) redirect("/app/planos?erro=plano");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payerEmail)) redirect("/app/planos?erro=email");
+// ---------- Administração da plataforma (sem pagamento online nesta fase) ----------
 
-  let url: string | undefined;
-  try {
-    const cents = modality === "online" ? plan.price_online_cents : plan.price_pdf_cents;
-    const sub = await criarAssinatura({
-      reason: `Welkit ${plan.name} · ${modality === "online" ? "Online + PDF" : "PDF"} — ${company.name}`,
-      ref: refAssinatura(company.id, plan.key, modality),
-      payerEmail,
-      valor: cents / 100,
-      backUrl: `${appUrl()}/app/planos?ok=1`,
-    });
-    url = sub.init_point;
-  } catch (e) {
-    console.error("[mp] criar assinatura", e instanceof Error ? e.message : e);
-    redirect(`/app/planos?erro=mp&msg=${encodeURIComponent(e instanceof Error ? e.message : "")}`);
-  }
-  if (!url) redirect("/app/planos?erro=mp");
-  redirect(url);
+export async function adminSetPlan(formData: FormData) {
+  const { supabase } = await requireCompany();
+  const company = String(formData.get("company"));
+  const choice = String(formData.get("choice") || "");
+  const [plan, modality] = choice ? choice.split(":") : [null, null];
+  const { error } = await supabase.rpc("welkit_admin_set_plan", {
+    p_company: company,
+    p_plan: plan || null,
+    p_modality: modality || null,
+    p_status: plan ? "active" : null,
+  });
+  if (error) redirect(`/app/admin?erro=${encodeURIComponent(error.message)}`);
+  revalidatePath("/app/admin");
+  redirect("/app/admin?ok=1");
 }
 
-export async function cancelSubscription() {
-  const { company } = await requireCompany();
-  if (!company.mp_preapproval_id) redirect("/app/planos");
-  try {
-    await cancelarAssinatura(company.mp_preapproval_id);
-    await syncPreapproval(company.mp_preapproval_id);
-  } catch (e) {
-    redirect(`/app/planos?erro=mp&msg=${encodeURIComponent(e instanceof Error ? e.message : "")}`);
-  }
-  revalidatePath("/app/planos");
-  redirect("/app/planos?cancelado=1");
+export async function adminExtendTrial(formData: FormData) {
+  const { supabase } = await requireCompany();
+  const { error } = await supabase.rpc("welkit_admin_extend_trial", {
+    p_company: String(formData.get("company")),
+    p_days: Number(formData.get("days") || 7),
+  });
+  if (error) redirect(`/app/admin?erro=${encodeURIComponent(error.message)}`);
+  revalidatePath("/app/admin");
+  redirect("/app/admin?ok=1");
 }
