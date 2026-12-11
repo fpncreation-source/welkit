@@ -91,11 +91,17 @@ export function splitText(text: string, max: number): string[] {
   let cur = "";
   for (const p of paras) {
     if (p.length > max) {
-      if (cur) out.push(cur), (cur = "");
+      if (cur) {
+        out.push(cur);
+        cur = "";
+      }
       for (let i = 0; i < p.length; i += max) out.push(p.slice(i, i + max));
       continue;
     }
-    if (cur && cur.length + 2 + p.length > max) out.push(cur), (cur = "");
+    if (cur && cur.length + 2 + p.length > max) {
+      out.push(cur);
+      cur = "";
+    }
     cur = cur ? `${cur}\n\n${p}` : p;
   }
   if (cur) out.push(cur);
