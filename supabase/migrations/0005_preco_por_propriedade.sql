@@ -1,0 +1,5 @@
+-- Aplicada no projeto como "welkit_preco_por_propriedade".
+-- Tabela welkit_price_tiers (1: R$299, 3: R$199, 10: R$129 por propriedade/ano),
+-- colunas welkit_companies.properties e paid_until, limite de guias = properties,
+-- plano anual inclui online + PDF, RPC welkit_admin_set_annual(company, properties, paid_until).
+-- Veja o histórico de migrações do Supabase para o SQL completo.

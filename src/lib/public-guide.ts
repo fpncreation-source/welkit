@@ -5,7 +5,7 @@ import { loadTides } from "./tides";
 
 /**
  * Carrega um guia pelo slug para o hóspede, pela função welkit_public_guide do banco
- * (só devolve se o guia estiver publicado e a empresa tiver o plano Online ou estiver no teste).
+ * (só devolve se o guia estiver publicado e a empresa tiver plano anual válido ou estiver no teste).
  */
 export async function loadPublicGuide(slug: string) {
   const supabase = await createClient();

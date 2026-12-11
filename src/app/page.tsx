@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Check, FileDown, Globe2, Languages, MapPin, Palette, QrCode, WashingMachine } from "lucide-react";
+import { FileDown, Globe2, Languages, MapPin, Palette, QrCode, WashingMachine } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { MARKETING_PLANS } from "@/lib/plans";
-import { brl } from "@/lib/format";
+import { PriceCalculator } from "@/components/PriceCalculator";
+import { createClient } from "@/lib/supabase/server";
+import { getPriceTiers } from "@/lib/data";
 
 const FEATURES = [
   { icon: Languages, title: "5 idiomas automáticos", text: "Escreva em português e o Welkit traduz para inglês, espanhol, francês e italiano. Você revisa o que quiser." },
@@ -10,10 +11,11 @@ const FEATURES = [
   { icon: MapPin, title: "Mapa, rota e roteiro", text: "Mapa da localização, botões de rota no Google Maps e Waze e um roteiro escrito para chegar sem erro." },
   { icon: WashingMachine, title: "Equipamentos com foto", text: "Explique a máquina de lavar, o ar-condicionado ou o cofre com texto e uma imagem de apoio." },
   { icon: FileDown, title: "PDF pronto para imprimir", text: "Gere o PDF de cada idioma para enviar por e-mail ou deixar impresso na unidade." },
-  { icon: QrCode, title: "Link online + QR Code", text: "No plano Online, o hóspede acessa pelo celular — sem baixar app. Atualizou, já está no ar." },
+  { icon: QrCode, title: "Link online + QR Code", text: "O hóspede acessa pelo celular — sem baixar app. Atualizou, já está no ar." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const tiers = await getPriceTiers(await createClient());
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
@@ -92,28 +94,13 @@ export default function Home() {
       </section>
 
       <section id="precos" className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="font-display text-3xl font-semibold sm:text-4xl">Planos por quantidade de guias</h2>
-        <p className="mt-2 text-ink/65">
-          Cada casa ou hotel é um guia. Escolha <strong>PDF</strong> (exportação) ou <strong>Online</strong> (link + QR Code + PDF).
-        </p>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {MARKETING_PLANS.map((p, i) => (
-            <div key={p.key} className={`card p-6 ${i === 1 ? "ring-2 ring-coral" : ""}`}>
-              <p className="text-sm font-semibold text-brand">{p.name}</p>
-              <p className="mt-1 text-xs text-ink/55">{p.for}</p>
-              <p className="mt-4 text-sm text-ink/60">Até <strong className="text-ink">{p.max_guides}</strong> {p.max_guides === 1 ? "guia" : "guias"}</p>
-              <div className="mt-4 space-y-2 border-t border-ink/10 pt-4 text-sm">
-                <div className="flex justify-between"><span>PDF</span><strong>{brl(p.pdf)}/mês</strong></div>
-                <div className="flex justify-between"><span>Online + PDF</span><strong>{brl(p.online)}/mês</strong></div>
-              </div>
-            </div>
-          ))}
+        <div className="text-center">
+          <h2 className="font-display text-3xl font-semibold sm:text-4xl">Um plano, preço por propriedade</h2>
+          <p className="mt-2 text-ink/65">Pagamento anual. A partir de 3 propriedades o preço cai — e cai de novo a partir de 10.</p>
         </div>
-        <ul className="mt-8 grid gap-2 text-sm text-ink/70 sm:grid-cols-3">
-          {["Teste grátis por 24 horas", "Troque de plano quando quiser", "Contato diferente por unidade"].map((t) => (
-            <li key={t} className="flex items-center gap-2"><Check className="size-4 text-brand" /> {t}</li>
-          ))}
-        </ul>
+        <div className="mt-10">
+          <PriceCalculator tiers={tiers} mode="landing" />
+        </div>
       </section>
 
       <footer className="border-t border-ink/10 py-10 text-center text-sm text-ink/50">

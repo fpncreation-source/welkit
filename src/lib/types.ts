@@ -41,6 +41,8 @@ export interface Company {
   subscription_status: string | null;
   mp_preapproval_id: string | null;
   mp_payer_email: string | null;
+  properties: number | null;
+  paid_until: string | null;
   created_at: string;
 }
 

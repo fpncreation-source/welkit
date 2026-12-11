@@ -109,7 +109,7 @@ export function GuideView({ company, guide, sections, locale, basePath, embedded
             <section key={s.id} id={`s-${s.id}`} className="scroll-mt-4 overflow-hidden rounded-3xl bg-white shadow-sm">
               {s.image_url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.image_url} alt="" className="aspect-[16/9] w-full object-cover" />
+                <img loading="lazy" decoding="async" src={s.image_url} alt="" className="aspect-[16/9] w-full object-cover" />
               )}
               <div className="p-5">
                 <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold" style={{ color: theme.primary }}>
@@ -301,7 +301,7 @@ function Items({ s, locale, fallback, accent }: { s: SectionWithItems; locale: L
         <article key={it.id} className="overflow-hidden rounded-2xl border border-black/5">
           {it.image_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={it.image_url} alt="" className={`w-full object-cover ${mode === "equipment" ? "aspect-[4/3] bg-white object-contain" : "aspect-[16/9]"}`} />
+            <img loading="lazy" decoding="async" src={it.image_url} alt="" className={`w-full object-cover ${mode === "equipment" ? "aspect-[4/3] bg-white object-contain" : "aspect-[16/9]"}`} />
           )}
           <div className="p-4">
             <h3 className="font-semibold">{tr(it.content, locale, "title", fallback)}</h3>

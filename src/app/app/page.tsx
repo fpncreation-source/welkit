@@ -8,7 +8,7 @@ import type { Guide } from "@/lib/types";
 export const metadata = { title: "Guias" };
 
 const ERRORS: Record<string, string> = {
-  limite: "Você atingiu o limite de guias do seu plano. Faça upgrade para criar mais.",
+  limite: "Você já usa todas as propriedades do seu plano. Aumente a quantidade para criar mais guias.",
   inativo: "Seu teste terminou. Escolha um plano para continuar criando guias.",
 };
 
@@ -32,7 +32,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <h1 className="font-display text-3xl font-semibold">Seus guias</h1>
           <p className="mt-1 text-sm text-ink/60">
             {list.length} de {limit} {limit === 1 ? "guia" : "guias"} usados
-            {!onlineEnabled(company) && active && " · plano PDF (link online desativado)"}
           </p>
         </div>
         <form action={createGuide} className="flex gap-2">

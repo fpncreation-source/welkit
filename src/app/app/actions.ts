@@ -161,16 +161,14 @@ export async function translateGuide(guideId: string, opts: { overwriteManual?: 
 
 // ---------- Administração da plataforma (sem pagamento online nesta fase) ----------
 
-export async function adminSetPlan(formData: FormData) {
+export async function adminSetAnnual(formData: FormData) {
   const { supabase } = await requireCompany();
-  const company = String(formData.get("company"));
-  const choice = String(formData.get("choice") || "");
-  const [plan, modality] = choice ? choice.split(":") : [null, null];
-  const { error } = await supabase.rpc("welkit_admin_set_plan", {
-    p_company: company,
-    p_plan: plan || null,
-    p_modality: modality || null,
-    p_status: plan ? "active" : null,
+  const qty = Number(formData.get("properties") || 0);
+  const until = String(formData.get("paid_until") || "") || null;
+  const { error } = await supabase.rpc("welkit_admin_set_annual", {
+    p_company: String(formData.get("company")),
+    p_properties: qty > 0 ? qty : null,
+    p_paid_until: until,
   });
   if (error) redirect(`/app/admin?erro=${encodeURIComponent(error.message)}`);
   revalidatePath("/app/admin");
