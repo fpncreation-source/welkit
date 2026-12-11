@@ -4,6 +4,9 @@ import { SECTION_BY_KIND } from "@/lib/sections";
 import type { Company, Contact, Guide, SectionWithItems } from "@/lib/types";
 import type { Theme } from "@/lib/theme";
 import { parseBlocks } from "@/components/guide/RichText";
+import type { TidesBySection } from "@/lib/tides";
+import { seaConfig } from "@/lib/regions";
+import { formatDays } from "@/lib/hours";
 
 export interface PdfProps {
   company: Company;
@@ -15,6 +18,8 @@ export interface PdfProps {
   routeQr: string | null; // data URL
   onlineQr: string | null; // data URL
   onlineUrl: string | null;
+  tides?: TidesBySection;
+  windQr?: Record<string, string>; // section id -> QR data URL
 }
 
 function stripBold(s: string) {
@@ -44,7 +49,7 @@ function Body({ text, size = 10.5 }: { text?: string; size?: number }) {
   );
 }
 
-export function GuidePdf({ company, guide, sections, locale, theme, contact, routeQr, onlineQr, onlineUrl }: PdfProps) {
+export function GuidePdf({ company, guide, sections, locale, theme, contact, routeQr, onlineQr, onlineUrl, tides, windQr }: PdfProps) {
   const t = ui(locale);
   const fb = guide.default_locale;
   const s = StyleSheet.create({
@@ -143,12 +148,58 @@ export function GuidePdf({ company, guide, sections, locale, theme, contact, rou
               {x.kind === "host" ? (
                 <View style={s.box} wrap={false}>
                   {contact.name ? <Text style={{ fontSize: 11, fontFamily: "Helvetica-Bold", marginBottom: 2 }}>{contact.name}</Text> : null}
+                  {contact.hours_start && contact.hours_end ? (
+                    <Text style={[s.small, { marginBottom: 3 }]}>
+                      {t.serviceHours}: {contact.hours_start}–{contact.hours_end} · {formatDays(contact.hours_days, t.days.split(","), t.everyDay)}
+                    </Text>
+                  ) : null}
                   {contact.whatsapp ? <Text style={{ fontSize: 10.5 }}>WhatsApp: {contact.whatsapp}</Text> : null}
                   {contact.phone ? <Text style={{ fontSize: 10.5 }}>{t.call}: {contact.phone}</Text> : null}
                   {contact.email ? <Text style={{ fontSize: 10.5 }}>{t.email}: {contact.email}</Text> : null}
                   {contact.website ? <Text style={{ fontSize: 10.5 }}>{t.website}: {contact.website}</Text> : null}
                 </View>
               ) : null}
+
+              {x.kind === "sea" ? (() => {
+                const cfg = seaConfig(x.data);
+                const days = tides?.[x.id] ?? [];
+                return (
+                  <View>
+                    {cfg.tides && days.length > 0 ? (
+                      <View style={[s.box, { marginBottom: 6 }]} wrap={false}>
+                        <Text style={{ fontSize: 10.5, fontFamily: "Helvetica-Bold", marginBottom: 4 }}>
+                          {t.tides}{"   "}
+                          <Text style={{ fontSize: 8.5, color: theme.primary }}>{t.highTide}</Text>
+                          <Text style={{ fontSize: 8.5, fontFamily: "Helvetica", color: "#8a8a92" }}>{"  ·  "}{t.lowTide}</Text>
+                        </Text>
+                        {days.map((d) => (
+                          <View key={d.date} style={{ flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: "#ddd", paddingVertical: 2.5 }}>
+                            <Text style={{ width: 70, fontSize: 9, fontFamily: "Helvetica-Bold" }}>
+                              {d.date.slice(8, 10)}/{d.date.slice(5, 7)}
+                            </Text>
+                            {d.events.map((e, i) => (
+                              <Text key={i} style={{ width: 88, fontSize: 9, color: e.kind === "alta" ? theme.primary : "#8a8a92", fontFamily: e.kind === "alta" ? "Helvetica-Bold" : "Helvetica" }}>
+                                {e.time} · {e.height.toFixed(1)} m
+                              </Text>
+                            ))}
+                          </View>
+                        ))}
+                        <Text style={[s.small, { marginTop: 4 }]}>{t.tideNote.replace("{r}", cfg.regionName).replace("{s}", cfg.stationName)}</Text>
+                      </View>
+                    ) : null}
+                    {cfg.wind ? (
+                      <View style={[s.box, { flexDirection: "row", alignItems: "center" }]} wrap={false}>
+                        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+                        {windQr?.[x.id] ? <Image src={windQr[x.id]} style={{ width: 56, height: 56, marginRight: 10 }} /> : null}
+                        <View style={{ flex: 1 }}>
+                          <Text style={{ fontSize: 10.5, fontFamily: "Helvetica-Bold" }}>{t.windForecast}</Text>
+                          <Link src={cfg.windUrl} style={[s.small, { color: theme.primary }]}>{cfg.windUrl.replace(/^https?:\/\//, "")}</Link>
+                        </View>
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })() : null}
 
               {x.image_url ? (
                 // eslint-disable-next-line jsx-a11y/alt-text

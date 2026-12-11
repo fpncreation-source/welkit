@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ImageField } from "@/components/ImageField";
+import { HoursFields } from "@/components/HoursFields";
 import { PRESET_PALETTES } from "@/lib/theme";
 import type { Company, Contact } from "@/lib/types";
 
@@ -89,6 +90,10 @@ export function BrandForm({ company, canEdit }: { company: Company; canEdit: boo
               <input className="input" value={c.contact?.[k] ?? ""} onChange={(e) => setContact(k, e.target.value)} />
             </div>
           ))}
+        </div>
+        <div className="border-t border-ink/10 pt-4">
+          <h4 className="mb-3 text-sm font-semibold">Horário de atendimento do WhatsApp (padrão)</h4>
+          <HoursFields value={c.contact ?? {}} onChange={(p) => set({ contact: { ...c.contact, ...p } })} />
         </div>
       </div>
 

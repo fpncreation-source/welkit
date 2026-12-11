@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ImageField } from "@/components/ImageField";
+import { HoursFields } from "@/components/HoursFields";
+import { SeaFields } from "@/components/SeaFields";
 import { ICON_NAMES, SectionIcon } from "@/components/Icon";
 import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n";
 import { SECTION_BY_KIND, SECTION_DEFS, defaultSectionContent, type SectionKind } from "@/lib/sections";
@@ -376,6 +378,14 @@ export function GuideEditor({
                     </div>
                   ))}
                 </div>
+                <div className="border-t border-ink/10 pt-4">
+                  <h4 className="mb-3 text-sm font-semibold">Horário de atendimento do WhatsApp</h4>
+                  <HoursFields
+                    value={guide.contact ?? {}}
+                    inherited={company.contact}
+                    onChange={(p) => patchGuide({ contact: { ...guide.contact, ...p } })}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -530,6 +540,8 @@ function SectionCard(props: {
               </div>
             )}
           </div>
+
+          {s.kind === "sea" && <SeaFields data={s.data ?? {}} onChange={(d) => props.onPatch({ data: d }, 300)} />}
 
           {def.dataFields && (
             <div className="grid gap-3 sm:grid-cols-2">

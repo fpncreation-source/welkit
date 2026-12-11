@@ -11,6 +11,11 @@ export interface Contact {
   email?: string;
   website?: string;
   instagram?: string;
+  /** Horário de atendimento do WhatsApp (HH:MM, America/Fortaleza) */
+  hours_start?: string;
+  hours_end?: string;
+  /** Dias com atendimento: dígitos 0=dom … 6=sáb, ex. "123456" */
+  hours_days?: string;
 }
 
 export interface Plan {

@@ -19,6 +19,7 @@ export type SectionKind =
   | "useful_phones"
   | "useful_info"
   | "checkout"
+  | "sea"
   | "custom";
 
 export type ItemMode = "none" | "equipment" | "place" | "phone";
@@ -170,6 +171,13 @@ export const SECTION_DEFS: SectionDef[] = [
     dataFields: [{ key: "time", label: "Horário de check-out", placeholder: "até as 11h" }],
     titles: { pt: "Check-out", en: "Check-out", es: "Check-out", fr: "Départ", it: "Check-out" },
     hint: "Onde deixar a chave, louça, lixo, ar-condicionado.",
+  },
+  {
+    kind: "sea",
+    icon: "Wind",
+    items: "none",
+    titles: { pt: "Marés e vento", en: "Tides & wind", es: "Mareas y viento", fr: "Marées et vent", it: "Maree e vento" },
+    hint: "Tábua de marés e previsão de vento da região. Escolha a região e o que mostrar.",
   },
   {
     kind: "custom",

@@ -2,11 +2,15 @@ import { Globe, Home, LayoutGrid, Mail, MapPin, MessageCircle, Navigation, Phone
 import { SectionIcon } from "@/components/Icon";
 import { RichText } from "./RichText";
 import { CopyButton } from "./CopyButton";
+import { FloatingWhatsApp } from "./FloatingWhatsApp";
+import { SeaSection } from "./SeaSection";
+import type { TidesBySection } from "@/lib/tides";
 import { LOCALES, LOCALE_LABELS, tr, ui, type Locale } from "@/lib/i18n";
 import { SECTION_BY_KIND } from "@/lib/sections";
 import { resolveTheme } from "@/lib/theme";
 import { resolveContact } from "@/lib/contact";
 import { routeLinks, waLink } from "@/lib/format";
+import { formatDays } from "@/lib/hours";
 import type { Company, Contact, Guide, SectionWithItems } from "@/lib/types";
 
 interface Props {
@@ -17,9 +21,10 @@ interface Props {
   /** Base para os links de idioma, ex.: "/g/casa-mare" → "/g/casa-mare/en" */
   basePath: string;
   embedded?: boolean;
+  tides?: TidesBySection;
 }
 
-export function GuideView({ company, guide, sections, locale, basePath, embedded }: Props) {
+export function GuideView({ company, guide, sections, locale, basePath, embedded, tides }: Props) {
   const t = ui(locale);
   const theme = resolveTheme(company, guide);
   const contact = resolveContact(company, guide);
@@ -31,7 +36,7 @@ export function GuideView({ company, guide, sections, locale, basePath, embedded
 
   return (
     <div
-      className="min-h-screen pb-24"
+      className="min-h-screen pb-44"
       style={{ background: theme.secondary, ["--p" as string]: theme.primary, ["--a" as string]: theme.accent }}
       lang={locale}
     >
@@ -111,7 +116,11 @@ export function GuideView({ company, guide, sections, locale, basePath, embedded
                   <SectionIcon name={s.icon || SECTION_BY_KIND[s.kind]?.icon} className="size-5" />
                   {title(s)}
                 </h2>
-                <SectionExtras s={s} locale={locale} guide={guide} contact={contact} route={route} accent={theme.accent} />
+                {s.kind === "sea" ? (
+                  <SeaSection data={s.data} tides={tides?.[s.id]} locale={locale} accent={theme.accent} />
+                ) : (
+                  <SectionExtras s={s} locale={locale} guide={guide} contact={contact} route={route} accent={theme.accent} />
+                )}
                 <RichText text={tr(s.content, locale, "body", guide.default_locale)} className="mt-3 text-[15px] text-ink/85" />
                 {s.items.length > 0 && <Items s={s} locale={locale} fallback={guide.default_locale} accent={theme.accent} />}
               </div>
@@ -123,6 +132,21 @@ export function GuideView({ company, guide, sections, locale, basePath, embedded
           {company.name} · {t.madeWith}
         </footer>
       </div>
+
+      {contact.whatsapp && (
+        <FloatingWhatsApp
+          phone={contact.whatsapp}
+          guideName={guide.name}
+          start={contact.hours_start}
+          end={contact.hours_end}
+          days={contact.hours_days}
+          raised
+          t={{
+            talkToUs: t.talkToUs, serviceHours: t.serviceHours, everyDay: t.everyDay, onlineNow: t.onlineNow,
+            offlineUntil: t.offlineUntil, offline: t.offline, waGreeting: t.waGreeting, days: t.days,
+          }}
+        />
+      )}
 
       {/* Navegação inferior */}
       <nav
@@ -217,6 +241,11 @@ export function ContactButtons({ contact, locale, accent }: { contact: Contact; 
   return (
     <div className="mt-4 space-y-3">
       {contact.name && <p className="font-semibold">{contact.name}</p>}
+      {contact.hours_start && contact.hours_end && (
+        <p className="text-sm text-ink/60">
+          {t.serviceHours}: {contact.hours_start}–{contact.hours_end} · {formatDays(contact.hours_days, t.days.split(","), t.everyDay)}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {contact.whatsapp && (
           <a href={waLink(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white" style={{ background: "#25D366" }}>

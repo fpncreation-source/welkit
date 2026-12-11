@@ -10,6 +10,8 @@ import { resolveContact } from "@/lib/contact";
 import { appUrl, routeLinks, slugify } from "@/lib/format";
 import { GuidePdf } from "@/lib/pdf/GuidePdf";
 import type { Company } from "@/lib/types";
+import { loadTides } from "@/lib/tides";
+import { seaConfig } from "@/lib/regions";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -34,6 +36,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const qrOpts = { margin: 1, width: 300, color: { dark: "#1b1b1f", light: "#ffffff" } };
   const onlineUrl = onlineEnabled(company) && tree.guide.status === "published" ? `${appUrl()}/g/${tree.guide.slug}/${locale}` : null;
 
+  const tides = await loadTides(supabase, tree.sections, 7);
+  const windQr: Record<string, string> = {};
+  for (const sec of tree.sections.filter((x) => x.kind === "sea" && x.visible)) {
+    const cfg = seaConfig(sec.data);
+    if (cfg.wind) windQr[sec.id] = await QRCode.toDataURL(cfg.windUrl, qrOpts);
+  }
+
   const buffer = await renderToBuffer(
     <GuidePdf
       company={company}
@@ -45,6 +54,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       routeQr={route ? await QRCode.toDataURL(route.google, qrOpts) : null}
       onlineQr={onlineUrl ? await QRCode.toDataURL(onlineUrl, qrOpts) : null}
       onlineUrl={onlineUrl}
+      tides={tides}
+      windQr={windQr}
     />,
   );
 
