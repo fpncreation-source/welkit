@@ -1,9 +1,29 @@
 import Link from "next/link";
-import { FileDown, Globe2, Languages, MapPin, Palette, QrCode, WashingMachine } from "lucide-react";
+import { ArrowRight, FileDown, Globe2, Languages, MapPin, Palette, QrCode, WashingMachine } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { PriceCalculator } from "@/components/PriceCalculator";
 import { createClient } from "@/lib/supabase/server";
 import { getAddons, getPriceTiers } from "@/lib/data";
+
+const DEMOS = [
+  {
+    slug: "vento-leste-icaraizinho",
+    tag: "Hotel",
+    name: "Hotel Vento Leste — Icaraizinho",
+    text: "Pousada pé na areia com piscina, kitesurf, marés e vento, extras com botão Pedir e avaliação no Google, Tripadvisor e Booking.",
+    cover: "https://images.pexels.com/photos/8404188/pexels-photo-8404188.jpeg?auto=compress&cs=tinysrgb&w=900",
+  },
+  {
+    slug: "casa-mare-alta",
+    tag: "Casa de temporada",
+    name: "Casa Maré Alta",
+    text: "Casa para temporada com Wi-Fi, equipamentos com foto, cesta de café da manhã, transfer e avaliação no Airbnb, Google e Tripadvisor.",
+    cover: "https://images.pexels.com/photos/2300959/pexels-photo-2300959.jpeg?auto=compress&cs=tinysrgb&w=900",
+  },
+];
+const DEMO_LANGS = [
+  ["pt", "PT"], ["en", "EN"], ["es", "ES"], ["fr", "FR"], ["it", "IT"],
+] as const;
 
 const FEATURES = [
   { icon: Languages, title: "5 idiomas automáticos", text: "Escreva em português e o Welkit traduz para inglês, espanhol, francês e italiano. Você revisa o que quiser." },
@@ -22,6 +42,7 @@ export default async function Home() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <Logo />
         <nav className="flex items-center gap-2 text-sm">
+          <a href="#exemplos" className="hidden px-3 py-2 text-ink/70 hover:text-ink sm:inline">Exemplos</a>
           <a href="#precos" className="hidden px-3 py-2 text-ink/70 hover:text-ink sm:inline">Preços</a>
           <Link href="/entrar" className="px-3 py-2 text-ink/70 hover:text-ink">Entrar</Link>
           <Link href="/cadastro" className="btn-primary">Testar grátis</Link>
@@ -42,7 +63,7 @@ export default async function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/cadastro" className="btn-coral px-6 py-3 text-base">Criar meu guia — 24h grátis</Link>
-            <span className="text-sm text-ink/60">Sem cartão no teste.</span>
+            <a href="#exemplos" className="btn-ghost px-5 py-3 text-base">Ver exemplos</a>
           </div>
         </div>
 
@@ -92,6 +113,37 @@ export default async function Home() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section id="exemplos" className="mx-auto max-w-6xl px-5 pt-20">
+        <div className="text-center">
+          <h2 className="font-display text-3xl font-semibold sm:text-4xl">Veja um guia pronto</h2>
+          <p className="mt-2 text-ink/65">Dois exemplos de como o hóspede vê o guia no celular — toque para abrir, em qualquer um dos 5 idiomas.</p>
+        </div>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {DEMOS.map((d) => (
+            <article key={d.slug} className="card overflow-hidden">
+              <Link href={`/g/${d.slug}/pt`} className="block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={d.cover} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+              </Link>
+              <div className="p-6">
+                <span className="rounded-full bg-sand px-2.5 py-1 text-xs font-semibold text-brand">{d.tag}</span>
+                <h3 className="mt-3 font-display text-xl font-semibold">{d.name}</h3>
+                <p className="mt-1.5 text-sm text-ink/65">{d.text}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <Link href={`/g/${d.slug}/pt`} className="btn-primary px-4 py-2 text-sm">
+                    Abrir guia <ArrowRight className="size-4" />
+                  </Link>
+                  {DEMO_LANGS.slice(1).map(([l, label]) => (
+                    <Link key={l} href={`/g/${d.slug}/${l}`} className="btn-ghost px-3 py-2 text-xs">{label}</Link>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="mt-4 text-center text-xs text-ink/45">Empresas e contatos fictícios, criados para demonstração.</p>
       </section>
 
       <section id="precos" className="mx-auto max-w-6xl px-5 py-20">
