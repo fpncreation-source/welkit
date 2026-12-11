@@ -20,7 +20,11 @@ export function randomSuffix(n = 4) {
 }
 
 export function appUrl() {
-  return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const url =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+    "http://localhost:3000";
+  return url.replace(/\/$/, "");
 }
 
 export function routeLinks(address?: string | null, mapsUrl?: string | null) {
