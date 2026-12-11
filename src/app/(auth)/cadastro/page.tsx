@@ -15,17 +15,38 @@ export default function SignupPage() {
     setLoading(true);
     setError(null);
     const fd = new FormData(e.currentTarget);
-    const { data, error } = await createClient().auth.signUp({
-      email: String(fd.get("email")),
-      password: String(fd.get("password")),
+    const email = String(fd.get("email")).trim();
+    const password = String(fd.get("password"));
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
       options: {
-        data: { app: "welkit", full_name: String(fd.get("full_name")), company_name: String(fd.get("company_name")) },
+        data: {
+          full_name: String(fd.get("full_name")),
+          company_name: String(fd.get("company_name")),
+          welkit_signup: "true",
+        },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=/app`,
       },
     });
-    setLoading(false);
-    if (error) return setError(error.message);
-    if (!data.session) return setCheckEmail(true);
+    if (error) {
+      setLoading(false);
+      return setError(
+        /registered|already/i.test(error.message)
+          ? "Este e-mail já tem conta (também vale para o Hotelapp e o Visit-amontada). Use Entrar."
+          : error.message,
+      );
+    }
+    // Sem confirmação por e-mail: confirma a conta recém-criada pelo Welkit e já entra.
+    if (!data.session) {
+      await supabase.rpc("welkit_confirm_signup", { p_email: email });
+      const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+      if (loginError) {
+        setLoading(false);
+        return setCheckEmail(true);
+      }
+    }
     router.replace("/app");
     router.refresh();
   }
@@ -33,8 +54,8 @@ export default function SignupPage() {
   if (checkEmail)
     return (
       <div className="space-y-3 text-center">
-        <h1 className="font-display text-2xl font-semibold">Confirme seu e-mail</h1>
-        <p className="text-sm text-ink/65">Enviamos um link de confirmação. Seu teste de 24 horas começa assim que a conta é criada.</p>
+        <h1 className="font-display text-2xl font-semibold">Conta criada</h1>
+        <p className="text-sm text-ink/65">Sua conta foi criada. Se não entrar automaticamente, use a página Entrar com seu e-mail e senha.</p>
       </div>
     );
 
