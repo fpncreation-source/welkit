@@ -21,14 +21,13 @@ type Table = "guides" | "guide_sections" | "section_items";
 type Tab = "content" | "look" | "place" | "publish";
 
 export function GuideEditor({
-  company, initial, canEdit, online, publicBase, aiEnabled,
+  company, initial, canEdit, online, publicBase,
 }: {
   company: Company;
   initial: Tree;
   canEdit: boolean;
   online: boolean;
   publicBase: string;
-  aiEnabled: boolean;
 }) {
   const router = useRouter();
   const supabase = useRef(createClient()).current;
@@ -386,7 +385,6 @@ export function GuideEditor({
               guide={guide}
               online={online}
               publicBase={publicBase}
-              aiEnabled={aiEnabled}
               canEdit={canEdit}
               onStatus={(st) => patchGuide({ status: st }, 0)}
               onDefaultLocale={(l) => patchGuide({ default_locale: l }, 0)}
@@ -690,12 +688,11 @@ function AddSection({ onAdd, disabled, existing }: { onAdd: (k: SectionKind) => 
 }
 
 function PublishPanel({
-  guide, online, publicBase, aiEnabled, canEdit, onStatus, onDefaultLocale, onTranslated,
+  guide, online, publicBase, canEdit, onStatus, onDefaultLocale, onTranslated,
 }: {
   guide: Guide;
   online: boolean;
   publicBase: string;
-  aiEnabled: boolean;
   canEdit: boolean;
   onStatus: (s: "draft" | "published") => void;
   onDefaultLocale: (l: Locale) => void;
@@ -707,14 +704,24 @@ function PublishPanel({
   const [copied, setCopied] = useState(false);
   const published = guide.status === "published";
 
+  // Um idioma por chamada: cada requisição fica curta e o progresso aparece na tela.
   function translate() {
     setMsg(null);
     start(async () => {
-      const res = await translateGuide(guide.id, { overwriteManual: overwrite });
-      if (res.ok && "translated" in res && res.translated) {
-        setMsg(`Pronto! Traduzido para ${res.translated.map((l) => LOCALE_LABELS[l].name).join(", ")}.`);
-        onTranslated();
-      } else setMsg(res.error ?? "Falha na tradução");
+      const targets = LOCALES.filter((l) => l !== guide.default_locale);
+      const done: Locale[] = [];
+      for (const l of targets) {
+        setMsg(`Traduzindo para ${LOCALE_LABELS[l].name}… (${done.length + 1}/${targets.length})`);
+        const res = await translateGuide(guide.id, { overwriteManual: overwrite, only: [l] });
+        if (!res.ok) {
+          setMsg(`${"error" in res ? res.error : "Falha na tradução"}${done.length ? ` — já traduzido: ${done.map((d) => LOCALE_LABELS[d].name).join(", ")}` : ""}`);
+          if (done.length) onTranslated();
+          return;
+        }
+        done.push(l);
+      }
+      setMsg(`Pronto! Traduzido para ${done.map((l) => LOCALE_LABELS[l].name).join(", ")}. Revise cada idioma na aba Conteúdo.`);
+      onTranslated();
     });
   }
 
@@ -734,10 +741,9 @@ function PublishPanel({
           </div>
           <Toggle label="Sobrescrever textos revisados manualmente" checked={overwrite} onChange={setOverwrite} />
         </div>
-        <button className="btn-primary mt-4" onClick={translate} disabled={!aiEnabled || !canEdit || isPending}>
+        <button className="btn-primary mt-4" onClick={translate} disabled={!canEdit || isPending}>
           {isPending ? <><Loader2 className="size-4 animate-spin" /> Traduzindo…</> : <><Languages className="size-4" /> Traduzir para os outros idiomas</>}
         </button>
-        {!aiEnabled && <p className="mt-2 text-xs text-coral">Configure GOOGLE_TRANSLATE_API_KEY no servidor para ativar a tradução.</p>}
         {msg && <p className="mt-3 text-sm text-ink/70">{msg}</p>}
       </div>
 

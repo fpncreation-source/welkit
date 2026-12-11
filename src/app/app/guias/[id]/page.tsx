@@ -5,6 +5,8 @@ import { appUrl } from "@/lib/format";
 import { GuideEditor } from "./GuideEditor";
 
 export const metadata = { title: "Editar guia" };
+// As ações de servidor desta página (ex.: tradução) podem levar mais tempo
+export const maxDuration = 60;
 
 export default async function EditGuidePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -18,7 +20,6 @@ export default async function EditGuidePage({ params }: { params: Promise<{ id: 
       canEdit={isActive(company)}
       online={onlineEnabled(company)}
       publicBase={`${appUrl()}/g/${tree.guide.slug}`}
-      aiEnabled={!!process.env.GOOGLE_TRANSLATE_API_KEY}
     />
   );
 }

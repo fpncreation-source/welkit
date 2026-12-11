@@ -12,13 +12,13 @@ em **5 idiomas (PT, EN, ES, FR, IT)**, com a própria marca, e entregarem em **P
 | Marca | Logotipo, paleta de cores (com paletas prontas) e contato padrão da empresa |
 | Guia (unidade) | Foto de capa opcional, logo opcional na capa, cores próprias opcionais, **contato próprio por unidade**, endereço → mapa + rota Google Maps/Waze + roteiro escrito |
 | Seções | 19 tipos (Wi-Fi com copiar senha, check-in/out com horário, regras, equipamentos **com foto**, onde comer, o que fazer, telefones úteis, pets, piscina…), reordenar, ocultar, seção livre |
-| Idiomas | Tradução automática com o **Google Cloud Translation** a partir do idioma padrão; edições manuais ficam marcadas e não são sobrescritas |
+| Idiomas | Tradução automática pelo **Google Tradutor gratuito** (sem chave, como o site Visit-amontada; a API oficial é opcional via `GOOGLE_TRANSLATE_API_KEY`) a partir do idioma padrão; edições manuais ficam marcadas e não são sobrescritas |
 | Entrega | PDF por idioma (capa, QR da rota, QR da versão online) · link público `/g/slug` que abre no idioma do celular · QR Code PNG |
 | Escala | Duplicar guia (para redes com várias casas parecidas) |
 | Segurança | RLS no Postgres: cada empresa só vê os próprios dados; limite de guias e fim do teste validados **no banco**; campos de cobrança protegidos |
 
 ## Stack
-Next.js 16 (App Router) · Supabase (Auth, Postgres, Storage) · Google Translate · @react-pdf/renderer · Tailwind 4
+Next.js 16 (App Router) · Supabase (Auth, Postgres, Storage) · Google Tradutor · @react-pdf/renderer · Tailwind 4
 
 ## Infraestrutura (fase 1: compartilhada)
 
