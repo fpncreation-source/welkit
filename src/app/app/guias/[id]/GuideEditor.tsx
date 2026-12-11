@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, useTransition } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Copy, Eye, EyeOff, FileDown, Languages, Loader2,
-  Plus, RefreshCw, Trash2,
-} from "lucide-react";
+  Plus, RefreshCw, Trash2, Printer } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ImageField } from "@/components/ImageField";
 import { HoursFields } from "@/components/HoursFields";
@@ -806,6 +805,7 @@ function PublishPanel({
                 <a href={`/api/guides/${guide.id}/qr?download=1`} className="mt-2 inline-block font-semibold text-brand underline">Baixar QR Code (PNG)</a>
               </div>
             </div>
+            <SignBlock guideId={guide.id} published={published} />
           </div>
         )}
       </div>
@@ -817,6 +817,29 @@ function PublishPanel({
           <input type="hidden" name="id" value={guide.id} />
           <button className="btn mt-3 bg-red-600 text-white hover:bg-red-700">Excluir guia</button>
         </form>
+      </div>
+    </div>
+  );
+}
+
+function SignBlock({ guideId, published }: { guideId: string; published: boolean }) {
+  const [wifi, setWifi] = useState(true);
+  const q = (f: "a4" | "a5") => `/api/guides/${guideId}/placa?formato=${f}&wifi=${wifi ? 1 : 0}`;
+  return (
+    <div className="rounded-2xl bg-sand/70 p-4">
+      <p className="font-semibold">Placa para imprimir</p>
+      <p className="mt-1 text-sm text-ink/60">
+        QR Code grande, o link para digitar (para quem não usa QR Code) e instruções nos 5 idiomas, com a sua marca.
+        Ideal para porta da geladeira, recepção ou mesa de cabeceira.
+      </p>
+      {!published && <p className="mt-2 text-sm font-semibold text-coral">Publique o guia para o QR Code e o link funcionarem.</p>}
+      <label className="mt-3 flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={wifi} onChange={(e) => setWifi(e.target.checked)} className="size-4" />
+        Incluir rede e senha do Wi-Fi
+      </label>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <a href={q("a4")} target="_blank" rel="noopener noreferrer" className="btn-primary px-3 py-2 text-xs"><Printer className="size-3.5" /> Placa A4</a>
+        <a href={q("a5")} target="_blank" rel="noopener noreferrer" className="btn-ghost px-3 py-2 text-xs"><Printer className="size-3.5" /> Placa A5 (mesa)</a>
       </div>
     </div>
   );
