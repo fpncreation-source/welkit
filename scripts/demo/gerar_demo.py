@@ -237,13 +237,20 @@ def hotel_unit(unit_name, town, address, cover, wifi_net, beach_name, eat_keys, 
         "Nos adresses au village. Le week-end, réservez à l'avance.",
         "I nostri consigli in paese. Nel fine settimana prenota in anticipo.",
     ), items=places(eat_keys, EAT, town)))
-    S.append(section("things_to_do", next(p), T["todo"], L(
+    todo_intro = L(
         "Icaraizinho é um dos melhores picos de kitesurf do Ceará. Passeios de barco, buggy e bicicleta podem ser agendados na recepção.",
         "Icaraizinho is one of the best kitesurf spots in Ceará. Boat, buggy and bike tours can be booked at the front desk.",
         "Icaraizinho es uno de los mejores spots de kitesurf de Ceará. Los paseos en barco, buggy y bicicleta se reservan en recepción.",
         "Icaraizinho est l'un des meilleurs spots de kitesurf du Ceará. Bateau, buggy et vélo se réservent à la réception.",
         "Icaraizinho è uno dei migliori spot di kitesurf del Ceará. Gite in barca, buggy e bici si prenotano alla reception.",
-    ), image=px(19059869), items=places(todo_keys, TODO, town)))
+    ) if beach_name == "Icaraizinho" else L(
+        "Moitas fica entre o rio Aracatiaçu e o mar: ótimo para passeios de barco ao pôr do sol. Agende na recepção.",
+        "Moitas sits between the Aracatiaçu river and the sea: perfect for sunset boat trips. Book at the front desk.",
+        "Moitas está entre el río Aracatiaçu y el mar: ideal para paseos en barco al atardecer. Reserva en recepción.",
+        "Moitas se trouve entre le fleuve Aracatiaçu et la mer : idéal pour une balade en bateau au coucher du soleil. Réservez à la réception.",
+        "Moitas si trova tra il fiume Aracatiaçu e il mare: perfetta per gite in barca al tramonto. Prenota alla reception.",
+    )
+    S.append(section("things_to_do", next(p), T["todo"], todo_intro, image=px(19059869), items=places(todo_keys, TODO, town)))
     S.append(section("rules", next(p), T["rules"], L(
         "- Silêncio das 22h às 8h\n- Proibido fumar nos quartos (multa de limpeza)\n- Visitas somente nas áreas comuns, com registro na recepção\n- Pets de pequeno porte aceitos mediante aviso prévio",
         "- Quiet hours 10 pm–8 am\n- No smoking in rooms (cleaning fee)\n- Visitors only in common areas, registered at the front desk\n- Small pets welcome with prior notice",
