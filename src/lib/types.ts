@@ -90,6 +90,7 @@ export interface Item {
   phone: string | null;
   url: string | null;
   address: string | null;
+  price: string | null;
   content: LocalizedText<{ title?: string; description?: string }>;
   translation_meta: TranslationMeta;
 }

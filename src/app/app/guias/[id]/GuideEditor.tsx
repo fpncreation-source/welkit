@@ -581,13 +581,13 @@ function SectionCard(props: {
           {def.items !== "none" && (
             <div className="space-y-3">
               <p className="label">
-                {def.items === "equipment" ? "Equipamentos" : def.items === "phone" ? "Telefones" : "Lugares"}
+                {def.items === "equipment" ? "Equipamentos" : def.items === "phone" ? "Telefones" : def.items === "extra" ? "Extras (o botão Pedir usa o WhatsApp da unidade)" : "Lugares"}
               </p>
               {s.items.map((it, i) => (
                 <ItemRow
                   key={it.id}
                   it={it}
-                  mode={def.items as "equipment" | "place" | "phone"}
+                  mode={def.items as "equipment" | "place" | "phone" | "extra"}
                   loc={loc}
                   defaultLocale={defaultLocale}
                   companyId={props.companyId}
@@ -601,7 +601,7 @@ function SectionCard(props: {
               ))}
               <button type="button" onClick={props.onAddItem} className="btn-ghost px-3 py-1.5 text-xs">
                 <Plus className="size-3.5" />
-                {def.items === "equipment" ? "Adicionar equipamento" : def.items === "phone" ? "Adicionar telefone" : "Adicionar lugar"}
+                {def.items === "equipment" ? "Adicionar equipamento" : def.items === "phone" ? "Adicionar telefone" : def.items === "extra" ? "Adicionar extra" : "Adicionar lugar"}
               </button>
             </div>
           )}
@@ -615,7 +615,7 @@ function ItemRow({
   it, mode, loc, defaultLocale, companyId, first, last, onText, onPatch, onMove, onRemove,
 }: {
   it: Item;
-  mode: "equipment" | "place" | "phone";
+  mode: "equipment" | "place" | "phone" | "extra";
   loc: Locale;
   defaultLocale: Locale;
   companyId: string;
@@ -637,17 +637,20 @@ function ItemRow({
           <input
             className="input"
             value={it.content?.[loc]?.title ?? ""}
-            placeholder={ph("title") || (mode === "equipment" ? "Ex.: Máquina de lavar" : mode === "phone" ? "Ex.: Farmácia 24h" : "Ex.: Restaurante Dona Maria")}
+            placeholder={ph("title") || (mode === "equipment" ? "Ex.: Máquina de lavar" : mode === "phone" ? "Ex.: Farmácia 24h" : mode === "extra" ? "Ex.: Café da manhã na varanda" : "Ex.: Restaurante Dona Maria")}
             onChange={(e) => onText("title", e.target.value)}
           />
           {mode === "phone" && (
             <input className="input w-44" value={it.phone ?? ""} placeholder="+55 …" onChange={(e) => onPatch({ phone: e.target.value })} />
           )}
+          {mode === "extra" && (
+            <input className="input w-40" value={it.price ?? ""} placeholder="Preço: R$ 60" title="Preço (igual em todos os idiomas)" onChange={(e) => onPatch({ price: e.target.value })} />
+          )}
         </div>
         <textarea
           className="input min-h-16 text-sm"
           value={it.content?.[loc]?.description ?? ""}
-          placeholder={ph("description") || (mode === "equipment" ? "Como usar, passo a passo…" : "Descrição curta")}
+          placeholder={ph("description") || (mode === "equipment" ? "Como usar, passo a passo…" : mode === "extra" ? "O que inclui, horário, como funciona" : "Descrição curta")}
           onChange={(e) => onText("description", e.target.value)}
         />
         {mode === "place" && (

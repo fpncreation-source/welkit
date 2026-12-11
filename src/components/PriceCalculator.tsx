@@ -5,23 +5,26 @@ import Link from "next/link";
 import { Check, Minus, MessageCircle, Plus } from "lucide-react";
 import { brl } from "@/lib/format";
 import { planRequestLink } from "@/lib/contact-platform";
-import { MAX_PROPERTIES, quote, sortTiers, tierLabel, type PriceTier } from "@/lib/pricing";
+import { MAX_PROPERTIES, quote, sortTiers, tierLabel, type Addon, type PriceTier } from "@/lib/pricing";
 
 const INCLUDED = [
   "Guia em 5 idiomas com tradução automática",
   "Link online + QR Code e PDF para imprimir",
   "Sua marca, cores, fotos e contato por unidade",
-  "WhatsApp flutuante, marés e vento",
+  "Extras da estadia com botão Pedir pelo WhatsApp",
+  "Avaliação da estadia no Google, Tripadvisor e Airbnb",
 ];
 
 export function PriceCalculator({
   tiers,
+  addons = [],
   companyName = null,
   initialQty = 1,
   mode = "app",
   current = null,
 }: {
   tiers: PriceTier[];
+  addons?: Addon[];
   companyName?: string | null;
   initialQty?: number;
   mode?: "app" | "landing";
@@ -29,9 +32,16 @@ export function PriceCalculator({
 }) {
   const sorted = sortTiers(tiers);
   const [raw, setRaw] = useState(String(initialQty));
+  const [picked, setPicked] = useState<string[]>([]);
   const q = quote(sorted, Number(raw));
   const set = (n: number) => setRaw(String(Math.min(MAX_PROPERTIES, Math.max(1, n))));
-  const label = `${q.qty} ${q.qty === 1 ? "propriedade" : "propriedades"} · plano anual ${brl(q.total)}`;
+  const chosen = addons.filter((a) => picked.includes(a.key));
+  const once = chosen.reduce((sum, a) => sum + a.price_cents, 0);
+  const single = sorted.length === 1;
+  const label =
+    `${q.qty} ${q.qty === 1 ? "propriedade" : "propriedades"} · plano anual ${brl(q.total)}` +
+    chosen.map((a) => ` + ${a.name} ${brl(a.price_cents)} (pagamento único)`).join("") +
+    (once ? ` · total ${brl(q.total + once)}` : "");
   const link = planRequestLink(companyName, label);
 
   return (
@@ -61,6 +71,11 @@ export function PriceCalculator({
           </button>
         </div>
 
+        {single ? (
+          <p className="mt-6 text-sm text-ink/70">
+            <strong className="text-ink">{brl(sorted[0].price_cents_year)}</strong> por propriedade, por ano. Mesmo preço para cada propriedade adicional.
+          </p>
+        ) : (
         <div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs">
           {sorted.map((t, i) => {
             const on = q.unit === t.price_cents_year;
@@ -72,6 +87,27 @@ export function PriceCalculator({
             );
           })}
         </div>
+        )}
+
+        {addons.length > 0 && (
+          <div className="mt-6 space-y-2">
+            {addons.map((a) => (
+              <label key={a.key} className="flex cursor-pointer items-start gap-3 rounded-xl bg-sand px-3 py-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 accent-[var(--color-brand)]"
+                  checked={picked.includes(a.key)}
+                  onChange={(e) => setPicked((p) => (e.target.checked ? [...p, a.key] : p.filter((k) => k !== a.key)))}
+                />
+                <span className="flex-1">
+                  <span className="font-semibold">{a.name}</span>
+                  {a.description && <span className="block text-xs text-ink/60">{a.description}</span>}
+                </span>
+                <span className="shrink-0 font-semibold">+ {brl(a.price_cents)}<span className="block text-right text-[11px] font-normal text-ink/55">único</span></span>
+              </label>
+            ))}
+          </div>
+        )}
 
         <ul className="mt-6 space-y-1.5 text-sm text-ink/70">
           {INCLUDED.map((t) => (
@@ -87,6 +123,14 @@ export function PriceCalculator({
           </p>
           <p className="mt-1 font-display text-4xl font-semibold">{brl(q.total)}<span className="text-base font-normal text-ink/60">/ano</span></p>
           <p className="mt-1 text-sm text-ink/60">equivale a {brl(q.monthly)}/mês · pagamento anual</p>
+          {once > 0 && (
+            <div className="mt-4 space-y-1 border-t border-ink/10 pt-3 text-sm">
+              {chosen.map((a) => (
+                <p key={a.key} className="flex justify-between gap-3 text-ink/70"><span>{a.name}</span><span>+ {brl(a.price_cents)}</span></p>
+              ))}
+              <p className="flex justify-between gap-3 font-semibold"><span>Total no primeiro pagamento</span><span>{brl(q.total + once)}</span></p>
+            </div>
+          )}
           {q.better && (
             <button
               type="button"
@@ -114,7 +158,9 @@ export function PriceCalculator({
             <span className="block text-center text-sm text-ink/50">Contato em breve</span>
           )}
           <p className="mt-2 text-center text-xs text-ink/50">
-            {mode === "landing" ? "Sem cartão. Depois do teste, contrate pelo painel." : "Nossa equipe confirma e ativa o plano na hora."}
+            {mode === "landing"
+              ? "Teste por 1 dia sem cartão. Depois, enviamos o link de pagamento pelo WhatsApp."
+              : "Enviamos o link de pagamento pelo WhatsApp e ativamos o plano assim que for confirmado."}
           </p>
         </div>
       </div>

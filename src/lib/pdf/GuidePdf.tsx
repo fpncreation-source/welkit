@@ -216,6 +216,36 @@ export function GuidePdf({ company, guide, sections, locale, theme, contact, rou
                   </View>
                 ))}
 
+              {x.kind === "review"
+                ? [["google_url", "Google"], ["tripadvisor_url", "Tripadvisor"], ["airbnb_url", "Airbnb"], ["booking_url", "Booking"]]
+                    .filter(([k]) => d[k])
+                    .map(([k, n]) => (
+                      <Link key={k} src={d[k]} style={[s.small, { color: theme.primary, marginTop: 3 }]}>
+                        {`${ui(locale).reviewOn.replace("{p}", n)}: ${String(d[k]).replace(/^https?:\/\//, "")}`}
+                      </Link>
+                    ))
+                : null}
+
+              {mode === "extra" &&
+                x.items.map((it) => (
+                  <View key={it.id} wrap={false} style={{ flexDirection: "row", marginBottom: 6, padding: 8, borderWidth: 0.5, borderColor: "#e3e3e3", borderRadius: 8 }}>
+                    {it.image_url ? (
+                      // eslint-disable-next-line jsx-a11y/alt-text
+                      <Image src={it.image_url} style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 6, marginRight: 10 }} />
+                    ) : null}
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                        <Text style={{ fontSize: 11, fontFamily: "Helvetica-Bold", marginBottom: 3, flex: 1 }}>{tr(it.content, locale, "title", fb)}</Text>
+                        {it.price ? <Text style={{ fontSize: 11, fontFamily: "Helvetica-Bold", color: theme.accent }}>{it.price}</Text> : null}
+                      </View>
+                      <Body text={tr(it.content, locale, "description", fb)} size={9.5} />
+                    </View>
+                  </View>
+                ))}
+              {mode === "extra" && x.items.length > 0 && contact.whatsapp ? (
+                <Text style={[s.small, { marginTop: 2 }]}>{`${ui(locale).ordersVia}: ${contact.whatsapp}`}</Text>
+              ) : null}
+
               {(mode === "equipment" || mode === "place") &&
                 x.items.map((it) => (
                   <View key={it.id} wrap={false} style={{ flexDirection: "row", marginBottom: 8, padding: 8, borderWidth: 0.5, borderColor: "#e3e3e3", borderRadius: 8 }}>

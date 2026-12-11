@@ -1,4 +1,4 @@
-import { Globe, Home, LayoutGrid, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { Globe, Home, LayoutGrid, Mail, MapPin, MessageCircle, Navigation, Phone, Star } from "lucide-react";
 import { SectionIcon } from "@/components/Icon";
 import { RichText } from "./RichText";
 import { CopyButton } from "./CopyButton";
@@ -116,13 +116,18 @@ export function GuideView({ company, guide, sections, locale, basePath, embedded
                   <SectionIcon name={s.icon || SECTION_BY_KIND[s.kind]?.icon} className="size-5" />
                   {title(s)}
                 </h2>
+                {s.kind === "review" && (
+                  <RichText text={tr(s.content, locale, "body", guide.default_locale)} className="mt-3 text-[15px] text-ink/85" />
+                )}
                 {s.kind === "sea" ? (
                   <SeaSection data={s.data} tides={tides?.[s.id]} locale={locale} accent={theme.accent} />
                 ) : (
                   <SectionExtras s={s} locale={locale} guide={guide} contact={contact} route={route} accent={theme.accent} />
                 )}
-                <RichText text={tr(s.content, locale, "body", guide.default_locale)} className="mt-3 text-[15px] text-ink/85" />
-                {s.items.length > 0 && <Items s={s} locale={locale} fallback={guide.default_locale} accent={theme.accent} />}
+                {s.kind !== "review" && (
+                  <RichText text={tr(s.content, locale, "body", guide.default_locale)} className="mt-3 text-[15px] text-ink/85" />
+                )}
+                {s.items.length > 0 && <Items s={s} locale={locale} fallback={guide.default_locale} accent={theme.accent} whatsapp={contact.whatsapp} guideName={guide.name} />}
               </div>
             </section>
           ))}
@@ -171,6 +176,13 @@ export function GuideView({ company, guide, sections, locale, basePath, embedded
     </div>
   );
 }
+
+const REVIEW_SITES = [
+  { key: "google_url", name: "Google" },
+  { key: "tripadvisor_url", name: "Tripadvisor" },
+  { key: "airbnb_url", name: "Airbnb" },
+  { key: "booking_url", name: "Booking" },
+];
 
 function SectionExtras({
   s, locale, guide, contact, route, accent,
@@ -232,6 +244,27 @@ function SectionExtras({
       </div>
     );
 
+  if (s.kind === "review") {
+    const links = REVIEW_SITES.filter((r) => d[r.key]);
+    if (!links.length) return null;
+    return (
+      <div className="mt-4 flex flex-col gap-2">
+        {links.map((r, i) => (
+          <a
+            key={r.key}
+            href={d[r.key]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold ${i === 0 ? "text-white" : "bg-black/5"}`}
+            style={i === 0 ? { background: accent } : undefined}
+          >
+            <Star className="size-4" /> {t.reviewOn.replace("{p}", r.name)}
+          </a>
+        ))}
+      </div>
+    );
+  }
+
   if (s.kind === "host") return <ContactButtons contact={contact} locale={locale} accent={accent} />;
   return null;
 }
@@ -272,9 +305,49 @@ export function ContactButtons({ contact, locale, accent }: { contact: Contact; 
   );
 }
 
-function Items({ s, locale, fallback, accent }: { s: SectionWithItems; locale: Locale; fallback: Locale; accent: string }) {
+function Items({
+  s, locale, fallback, accent, whatsapp, guideName,
+}: { s: SectionWithItems; locale: Locale; fallback: Locale; accent: string; whatsapp?: string; guideName: string }) {
   const t = ui(locale);
   const mode = SECTION_BY_KIND[s.kind]?.items ?? "place";
+
+  if (mode === "extra")
+    return (
+      <div className="mt-4 space-y-3">
+        {s.items.map((it) => {
+          const name = tr(it.content, locale, "title", fallback);
+          const href = whatsapp
+            ? `${waLink(whatsapp)}?text=${encodeURIComponent(t.waOrder.replace("{n}", guideName).replace("{i}", name + (it.price ? ` (${it.price})` : "")))}`
+            : null;
+          return (
+            <article key={it.id} className="flex gap-3 overflow-hidden rounded-2xl border border-black/5 p-3">
+              {it.image_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img loading="lazy" decoding="async" src={it.image_url} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
+              )}
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-semibold">{name}</h3>
+                  {it.price && <span className="shrink-0 text-sm font-semibold" style={{ color: accent }}>{it.price}</span>}
+                </div>
+                <RichText text={tr(it.content, locale, "description", fallback)} className="mt-0.5 text-sm text-ink/70" />
+                {href && (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
+                    style={{ background: "#25D366" }}
+                  >
+                    <MessageCircle className="size-4" /> {t.order}
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
 
   if (mode === "phone")
     return (

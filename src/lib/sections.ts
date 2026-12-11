@@ -20,9 +20,11 @@ export type SectionKind =
   | "useful_info"
   | "checkout"
   | "sea"
+  | "extras"
+  | "review"
   | "custom";
 
-export type ItemMode = "none" | "equipment" | "place" | "phone";
+export type ItemMode = "none" | "equipment" | "place" | "phone" | "extra";
 
 export interface SectionDef {
   kind: SectionKind;
@@ -180,6 +182,26 @@ export const SECTION_DEFS: SectionDef[] = [
     hint: "Tábua de marés e previsão de vento da região. Escolha a região e o que mostrar.",
   },
   {
+    kind: "extras",
+    icon: "ShoppingBag",
+    items: "extra",
+    titles: { pt: "Extras da estadia", en: "Stay extras", es: "Extras de la estancia", fr: "Services en option", it: "Servizi extra" },
+    hint: "Itens que o hóspede pode contratar: café da manhã, transfer, passeio, late check-out… Cada um com preço e botão Pedir pelo WhatsApp.",
+  },
+  {
+    kind: "review",
+    icon: "Star",
+    items: "none",
+    dataFields: [
+      { key: "google_url", label: "Link de avaliação no Google", placeholder: "https://g.page/r/…/review" },
+      { key: "tripadvisor_url", label: "Link no Tripadvisor", placeholder: "https://www.tripadvisor.com.br/…" },
+      { key: "airbnb_url", label: "Link no Airbnb", placeholder: "https://www.airbnb.com.br/rooms/…" },
+      { key: "booking_url", label: "Link no Booking", placeholder: "https://www.booking.com/hotel/…" },
+    ],
+    titles: { pt: "Gostou da estadia?", en: "Enjoyed your stay?", es: "¿Te gustó tu estancia?", fr: "Vous avez aimé votre séjour ?", it: "Ti è piaciuto il soggiorno?" },
+    hint: "Botões para o hóspede avaliar. Preencha só os links que você usa.",
+  },
+  {
     kind: "custom",
     icon: "Sparkles",
     items: "none",
@@ -205,13 +227,26 @@ export const DEFAULT_SECTION_KINDS: SectionKind[] = [
   "restaurants",
   "things_to_do",
   "useful_phones",
+  "extras",
   "host",
   "checkout",
+  "review",
 ];
+
+/** Texto inicial de algumas seções (o anfitrião pode editar). */
+const DEFAULT_BODY: Partial<Record<SectionKind, Record<Locale, string>>> = {
+  review: {
+    pt: "Sua avaliação ajuda muito o anfitrião e os próximos hóspedes.",
+    en: "Your review means a lot to your host and to future guests.",
+    es: "Tu reseña ayuda mucho al anfitrión y a los próximos huéspedes.",
+    fr: "Votre avis aide beaucoup votre hôte et les prochains voyageurs.",
+    it: "La tua recensione aiuta molto l'host e i prossimi ospiti.",
+  },
+};
 
 export function defaultSectionContent(kind: SectionKind) {
   const def = SECTION_BY_KIND[kind];
   return Object.fromEntries(
-    Object.entries(def.titles).map(([loc, title]) => [loc, { title, body: "" }]),
+    Object.entries(def.titles).map(([loc, title]) => [loc, { title, body: DEFAULT_BODY[kind]?.[loc as Locale] ?? "" }]),
   );
 }

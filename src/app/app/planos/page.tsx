@@ -1,4 +1,4 @@
-import { requireCompany, getPriceTiers } from "@/lib/data";
+import { requireCompany, getAddons, getPriceTiers } from "@/lib/data";
 import { hasPaidPlan, inTrial, planExpired, trialRemaining } from "@/lib/entitlements";
 import { PriceCalculator } from "@/components/PriceCalculator";
 
@@ -6,8 +6,9 @@ export const metadata = { title: "Plano" };
 
 export default async function PlansPage() {
   const { supabase, company } = await requireCompany();
-  const [tiers, { count }] = await Promise.all([
+  const [tiers, addons, { count }] = await Promise.all([
     getPriceTiers(supabase),
+    getAddons(supabase),
     supabase.from("welkit_guides").select("id", { count: "exact", head: true }).eq("company_id", company.id),
   ]);
   const paid = hasPaidPlan(company);
@@ -30,6 +31,7 @@ export default async function PlansPage() {
       <div className="mt-8">
         <PriceCalculator
           tiers={tiers}
+          addons={addons}
           companyName={company.name}
           initialQty={initialQty}
           current={paid && company.properties ? { qty: company.properties, until: company.paid_until } : null}

@@ -3,7 +3,7 @@ import { FileDown, Globe2, Languages, MapPin, Palette, QrCode, WashingMachine } 
 import { Logo } from "@/components/Logo";
 import { PriceCalculator } from "@/components/PriceCalculator";
 import { createClient } from "@/lib/supabase/server";
-import { getPriceTiers } from "@/lib/data";
+import { getAddons, getPriceTiers } from "@/lib/data";
 
 const FEATURES = [
   { icon: Languages, title: "5 idiomas automáticos", text: "Escreva em português e o Welkit traduz para inglês, espanhol, francês e italiano. Você revisa o que quiser." },
@@ -15,7 +15,8 @@ const FEATURES = [
 ];
 
 export default async function Home() {
-  const tiers = await getPriceTiers(await createClient());
+  const supabase = await createClient();
+  const [tiers, addons] = await Promise.all([getPriceTiers(supabase), getAddons(supabase)]);
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
@@ -96,10 +97,10 @@ export default async function Home() {
       <section id="precos" className="mx-auto max-w-6xl px-5 py-20">
         <div className="text-center">
           <h2 className="font-display text-3xl font-semibold sm:text-4xl">Um plano, preço por propriedade</h2>
-          <p className="mt-2 text-ink/65">Pagamento anual. A partir de 3 propriedades o preço cai — e cai de novo a partir de 10.</p>
+          <p className="mt-2 text-ink/65">R$ 39 por ano para cada propriedade, com tudo incluso. Teste grátis por 1 dia.</p>
         </div>
         <div className="mt-10">
-          <PriceCalculator tiers={tiers} mode="landing" />
+          <PriceCalculator tiers={tiers} addons={addons} mode="landing" />
         </div>
       </section>
 

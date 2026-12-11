@@ -16,6 +16,10 @@ export function isLocale(v: unknown): v is Locale {
 /** Textos fixos da interface do guia (o que o hóspede vê). */
 const UI = {
   pt: {
+    order: "Pedir",
+    waOrder: "Olá! Estou hospedado(a) em {n} e gostaria de pedir: {i}.",
+    reviewOn: "Avaliar no {p}",
+    ordersVia: "Pedidos pelo WhatsApp",
     welcomeGuide: "Guia de Boas-vindas",
     home: "Início",
     more: "Mais",
@@ -59,6 +63,10 @@ const UI = {
     days: "dom,seg,ter,qua,qui,sex,sáb",
   },
   en: {
+    order: "Order",
+    waOrder: "Hi! I'm staying at {n} and would like to order: {i}.",
+    reviewOn: "Review on {p}",
+    ordersVia: "Orders via WhatsApp",
     welcomeGuide: "Welcome Guide",
     home: "Home",
     more: "More",
@@ -102,6 +110,10 @@ const UI = {
     days: "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
   },
   es: {
+    order: "Pedir",
+    waOrder: "¡Hola! Estoy alojado(a) en {n} y quisiera pedir: {i}.",
+    reviewOn: "Opinar en {p}",
+    ordersVia: "Pedidos por WhatsApp",
     welcomeGuide: "Guía de Bienvenida",
     home: "Inicio",
     more: "Más",
@@ -145,6 +157,10 @@ const UI = {
     days: "dom,lun,mar,mié,jue,vie,sáb",
   },
   fr: {
+    order: "Commander",
+    waOrder: "Bonjour ! Je séjourne à {n} et je souhaite commander : {i}.",
+    reviewOn: "Donner un avis sur {p}",
+    ordersVia: "Commandes par WhatsApp",
     welcomeGuide: "Guide de Bienvenue",
     home: "Accueil",
     more: "Plus",
@@ -188,6 +204,10 @@ const UI = {
     days: "dim,lun,mar,mer,jeu,ven,sam",
   },
   it: {
+    order: "Ordina",
+    waOrder: "Ciao! Sono ospite a {n} e vorrei ordinare: {i}.",
+    reviewOn: "Recensisci su {p}",
+    ordersVia: "Ordini via WhatsApp",
     welcomeGuide: "Guida di Benvenuto",
     home: "Home",
     more: "Altro",

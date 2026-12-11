@@ -1,15 +1,21 @@
-/** Plano anual por propriedade, com preço por faixa de quantidade.
- *  O preço da faixa vale para TODAS as propriedades contratadas (ex.: 4 casas → 4 × preço da faixa 3+). */
+/** Plano anual por propriedade. Hoje há uma faixa só (R$ 39/ano cada), mas a estrutura aceita faixas. */
 export interface PriceTier {
   from_qty: number;
   price_cents_year: number;
 }
 
 /** Espelho de welkit_price_tiers — usado se o banco não responder. */
-export const DEFAULT_TIERS: PriceTier[] = [
-  { from_qty: 1, price_cents_year: 29900 },
-  { from_qty: 3, price_cents_year: 19900 },
-  { from_qty: 10, price_cents_year: 12900 },
+export const DEFAULT_TIERS: PriceTier[] = [{ from_qty: 1, price_cents_year: 3900 }];
+
+export interface Addon {
+  key: string;
+  name: string;
+  description: string | null;
+  price_cents: number;
+}
+/** Espelho de welkit_addons. */
+export const DEFAULT_ADDONS: Addon[] = [
+  { key: "setup", name: "Suporte para criar o primeiro guia", description: "Ajudamos a montar e revisar seu primeiro guia", price_cents: 6000 },
 ];
 
 export const MAX_PROPERTIES = 1000;

@@ -1,11 +1,11 @@
 import {
   Car, Compass, DoorOpen, Heart, Home, Info, KeyRound, MapPin, PawPrint, Phone, ScrollText, Shirt,
-  Sparkles, Trash2, UserRound, UtensilsCrossed, WashingMachine, Waves, Wifi, Wind, type LucideIcon,
+  Sparkles, Trash2, UserRound, UtensilsCrossed, WashingMachine, Waves, Wifi, Wind, ShoppingBag, Star, type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   Car, Compass, DoorOpen, Heart, Home, Info, KeyRound, MapPin, PawPrint, Phone, ScrollText, Shirt,
-  Sparkles, Trash2, UserRound, UtensilsCrossed, WashingMachine, Waves, Wifi, Wind,
+  Sparkles, Trash2, UserRound, UtensilsCrossed, WashingMachine, Waves, Wifi, Wind, ShoppingBag, Star,
 };
 
 export const ICON_NAMES = Object.keys(ICONS);

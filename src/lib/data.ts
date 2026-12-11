@@ -1,4 +1,4 @@
-import { DEFAULT_TIERS, type PriceTier } from "./pricing";
+import { DEFAULT_ADDONS, DEFAULT_TIERS, type Addon, type PriceTier } from "./pricing";
 import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
@@ -32,6 +32,11 @@ export async function getPlans(supabase: SupabaseClient): Promise<Plan[]> {
 export async function getPriceTiers(supabase: SupabaseClient): Promise<PriceTier[]> {
   const { data } = await supabase.from("welkit_price_tiers").select("from_qty, price_cents_year").order("from_qty");
   return data?.length ? (data as PriceTier[]) : DEFAULT_TIERS;
+}
+
+export async function getAddons(supabase: SupabaseClient): Promise<Addon[]> {
+  const { data, error } = await supabase.from("welkit_addons").select("key, name, description, price_cents").order("sort");
+  return !error && data?.length ? (data as Addon[]) : DEFAULT_ADDONS;
 }
 
 export async function loadGuideTree(supabase: SupabaseClient, guideId: string) {
