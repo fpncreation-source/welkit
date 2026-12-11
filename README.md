@@ -14,6 +14,8 @@ em **5 idiomas (PT, EN, ES, FR, IT)**, com a própria marca, e entregarem em **P
 | Seções | 19 tipos (Wi-Fi com copiar senha, check-in/out com horário, regras, equipamentos **com foto**, onde comer, o que fazer, telefones úteis, pets, piscina…), reordenar, ocultar, seção livre |
 | Idiomas | Tradução automática pelo **Google Tradutor gratuito** (sem chave, como o site Visit-amontada; a API oficial é opcional via `GOOGLE_TRANSLATE_API_KEY`) a partir do idioma padrão; edições manuais ficam marcadas e não são sobrescritas |
 | Entrega | PDF por idioma (capa, QR da rota, QR da versão online) · link público `/g/slug` que abre no idioma do celular · QR Code PNG |
+| WhatsApp | Botão flutuante com mensagem pronta, horário de atendimento e aviso “online agora / fora do horário” (padrão da empresa ou por unidade) |
+| Marés e vento | Seção opcional por região: tábua de marés (`apptour.mares`, estação de referência + correção em minutos) e mapa de vento do Windy + link de previsão. Regiões em `src/lib/regions.ts` (Icaraí de Amontada já configurada) |
 | Escala | Duplicar guia (para redes com várias casas parecidas) |
 | Segurança | RLS no Postgres: cada empresa só vê os próprios dados; limite de guias e fim do teste validados **no banco**; campos de cobrança protegidos |
 
